@@ -65,9 +65,14 @@ class DBLoader:
         将一个 Pandas DataFrame 数据块加载到指定的数据库表中。
         """
         if data_chunk.empty:
-            return 0 # 如果数据块为空，直接返回
+            return 0  # 如果数据块为空，直接返回
 
         try:
+            # 确保 'call_time' 列存在，并且为 datetime 类型
+            if 'call_time' in data_chunk.columns and data_chunk['call_time'].dtype == 'datetime64[ns]':
+                # 对数据块按 'call_time' 列降序排序
+                data_chunk = data_chunk.sort_values(by='call_time', ascending=False)
+
             # 1. 首先，执行严格的重复数据检查
             self.check_for_duplicates(data_chunk, table_name)
 
@@ -81,14 +86,14 @@ class DBLoader:
                 con=self.engine,
                 if_exists='append',
                 index=False,
-                chunksize=1000
+                chunksize=5000
             )
 
             # 返回成功加载的行数
             return len(data_chunk)
 
-        except ValueError as ve: # 捕获我们自己抛出的重复数据异常
-            raise ve # 直接将详细错误信息向上抛出
+        except ValueError as ve:  # 捕获我们自己抛出的重复数据异常
+            raise ve  # 直接将详细错误信息向上抛出
         except Exception as e:
             # 捕获其他所有可能的数据库错误
             error_message = f"数据加载到表 '{table_name}' 时发生数据库错误: {e}"

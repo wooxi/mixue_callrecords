@@ -1,6 +1,5 @@
 import pandas as pd
 from typing import Dict, Any, Generator
-import math
 
 # --- 私有辅助函数 (Private Helper Functions) ---
 # 这些函数专门用于处理一项具体的计算或清洗任务
@@ -17,7 +16,7 @@ def _calculate_billing_duration(duration_str: str) -> int:
     try:
         parts = list(map(int, duration_str.split(':')))
         while len(parts) < 3:
-            parts.insert(0, 0) # 补全时、分、秒，如 1:12 -> 00:01:12
+            parts.insert(0, 0)  # 补全时、分、秒，如 1:12 -> 00:01:12
 
         hours, minutes, seconds = parts
 
@@ -136,22 +135,13 @@ def process_csv_file(
 
         # 准备最终要导入数据库的列
         db_columns = [
-            'call_id', 'call_time', 'agent_duration_str', 'call_type', 'status',
-            'province', 'city', 'department', 'agent_name', 'agent_id',
-            'billing_duration', 'fee_rate', 'cost'
+            'call_id', 'call_time', 'agent_duration_str', 'billing_duration', 'fee_rate', 'cost','call_type', 'status',
+            'province', 'city', 'department', 'agent_name', 'agent_id'
+
         ]
 
-        # 为了与数据库字段'agent_duration'对齐，我们需要转换时长为秒
-        # 这里我们假设 agent_duration_str 是 HH:MM:SS 格式
-        def duration_to_seconds(duration_str):
-            if not isinstance(duration_str, str): return 0
-            try:
-                h, m, s = map(int, duration_str.split(':'))
-                return h * 3600 + m * 60 + s
-            except:
-                return 0
-
-        processed_chunk['agent_duration'] = processed_chunk['agent_duration_str'].apply(duration_to_seconds)
+        # 直接使用 agent_duration_str 作为 agent_duration 字段
+        processed_chunk['agent_duration'] = processed_chunk['agent_duration_str']
 
         # 移除临时的'agent_duration_str'列
         processed_chunk = processed_chunk.drop(columns=['agent_duration_str'])

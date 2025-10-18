@@ -61,7 +61,7 @@ LOG_TABLE_NAME = 'import_logs'
 # 这里只存放每个账号不同的信息：CSV路径和目标表名
 ACCOUNTS = {
     'mxbc': {
-        'csv_path': r'C:\Users\王重阳\Desktop\mixue-callrecords\callrecords\202501_mxbc.csv',
+        'csv_path': r'C:\Users\王重阳\Desktop\mixue-callrecords\callrecords\202501-03_mxbc.csv',
         'table_name': 'mxbc_callrecords',
     },
 
